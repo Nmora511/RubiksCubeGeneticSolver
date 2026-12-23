@@ -1,40 +1,32 @@
 using System.Diagnostics;
+using RubiksCubeSolver.Cube;
 
 namespace RubiksCubeSolver.Evolution
 {
-    // Generic genetic algorithm: evaluation, tournament selection, crossover, mutation and elitism.
-    // It knows nothing about rooms or bosses: everything specific comes in as functions.
-    // The same class will be used by the room GA and the boss GE.
     public sealed class GeneticAlgorithm<T>
     {
-        public Func<T, double> Fitness;                 // higher is better
-        public Func<T, T, Random, T> Crossover;         // returns a NEW genome, must not change the parents
-        public Action<T, Random> Mutate;                // changes the genome in place (and repairs it)
+        public RubiksCube UnsolvedCube;
+        public int NumberOfMoves;
+        
+        public Func<T, RubiksCube, (double, int)> Fitness;                 
+        public Func<T, T, T> Crossover;         
+        public Action<T> Mutate;               
         public Func<T, T> Clone;
-        public Func<T, T, double> Distance;             // optional, only used for the diversity statistic
 
         public int Elitism = 2;
         public int TournamentSize = 3;
         public double CrossoverRate = 0.8;
-        public int DiversitySamples = 30;               // pairs sampled to estimate the diversity
-
-        // Evolves the population for the given number of generations and returns the last
-        // generation sorted from best to worst. onGeneration is called once per generation (including 0).
-        public GeneticAlgorithm(Func<T, double> fitness, Func<T, T, Random, T> crossover, Action<T, Random> mutate, Func<T, T> clone, Func<T, T, double> distance, int elitism, int tournamentSize, double crossoverRate, int diversitySamples)
+        
+        public GeneticAlgorithm(RubiksCube cube, Func<T, RubiksCube, (double, int)> fitness, Func<T, T, T> crossover, Action<T> mutate, Func<T, T> clone)
         {
+            UnsolvedCube = cube;
             Fitness = fitness;
             Crossover = crossover;
             Mutate = mutate;
             Clone = clone;
-            Distance = distance;
-            Elitism = elitism;
-            TournamentSize = tournamentSize;
-            CrossoverRate = crossoverRate;
-            DiversitySamples = diversitySamples;
         }
 
-        public List<Individual<T>> Evolve(IList<T> initial, Random rng)
-            // Action<GenerationStats> onGeneration = null)
+        public List<Individual<T>> Evolve(IList<T> initial)
         {
             if (Fitness == null || Crossover == null || Mutate == null || Clone == null)
                 throw new InvalidOperationException("Fitness, Crossover, Mutate and Clone must be set.");
@@ -43,9 +35,8 @@ namespace RubiksCubeSolver.Evolution
 
             var watch = Stopwatch.StartNew();
             var population = new List<Individual<T>>(initial.Count);
-            foreach (var genome in initial) population.Add(new Individual<T>(genome, Fitness(genome)));
+            foreach (var genome in initial) population.Add(new Individual<T>(genome, Fitness(genome, UnsolvedCube).Item1));
             Sort(population);
-            // onGeneration?.Invoke(Stats(0, population, watch));
 
             var generation = 1;
             Console.WriteLine($"Generation: {generation} - Best Fitness: {population[0].Fitness}");
@@ -66,32 +57,33 @@ namespace RubiksCubeSolver.Evolution
                 // Tournament
                 while (next.Count < population.Count)
                 {
-                    var mother = Tournament(population, rng);
-                    var father = Tournament(population, rng);
+                    var mother = Tournament(population);
+                    var father = Tournament(population);
 
-                    var child = rng.NextDouble() < CrossoverRate
-                        ? Crossover(mother.Genome, father.Genome, rng)
+                    var child = Random.Shared.NextDouble() < CrossoverRate
+                        ? Crossover(mother.Genome, father.Genome)
                         : Clone(mother.Genome);
 
-                    Mutate(child, rng);
-                    next.Add(new Individual<T>(child, Fitness(child)));
+                    Mutate(child);
+                    next.Add(new Individual<T>(child, Fitness(child, UnsolvedCube).Item1));
                 }
 
                 population = next;
                 Sort(population);
                 Console.WriteLine($"Generation: {generation} - Best Fitness: {population[0].Fitness}");
-                // onGeneration?.Invoke(Stats(generation, population, watch));
             }
+
+            NumberOfMoves = Fitness(population[0].Genome, UnsolvedCube).Item2;
 
             return population;
         }
 
-        private Individual<T> Tournament(List<Individual<T>> population, Random rng)
+        private Individual<T> Tournament(List<Individual<T>> population)
         {
-            var best = population[rng.Next(population.Count)];
+            var best = population[Random.Shared.Next(population.Count)];
             for (var i = 1; i < TournamentSize; i++)
             {
-                var other = population[rng.Next(population.Count)];
+                var other = population[Random.Shared.Next(population.Count)];
                 if (other.Fitness > best.Fitness) best = other;
             }
             return best;
@@ -102,36 +94,5 @@ namespace RubiksCubeSolver.Evolution
         {
             population.Sort((a, b) => b.Fitness.CompareTo(a.Fitness));
         }
-
-        // private GenerationStats Stats(int generation, List<Individual<T>> population, Stopwatch watch)
-        // {
-        //     var sum = 0.0;
-        //     foreach (var individual in population) sum += individual.Fitness;
-        //
-        //     var stats = new GenerationStats
-        //     {
-        //         Generation = generation,
-        //         Best = population[0].Fitness,
-        //         Worst = population[population.Count - 1].Fitness,
-        //         Mean = sum / population.Count
-        //     };
-        //
-        //     if (Distance != null && population.Count > 1)
-        //     {
-        //         // Uses its own Random so measuring diversity does not change the evolution's random sequence.
-        //         var sampler = new Random(generation);
-        //         var total = 0.0;
-        //         for (var i = 0; i < DiversitySamples; i++)
-        //         {
-        //             var a = sampler.Next(population.Count);
-        //             var b = (a + 1 + sampler.Next(population.Count - 1)) % population.Count;
-        //             total += Distance(population[a].Genome, population[b].Genome);
-        //         }
-        //         stats.Diversity = total / DiversitySamples;
-        //     }
-        //
-        //     stats.ElapsedMs = watch.Elapsed.TotalMilliseconds;
-        //     return stats;
-        // }
     }
 }

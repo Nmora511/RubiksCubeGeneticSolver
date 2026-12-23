@@ -23,7 +23,7 @@ public class RubiksCube
             throw new ArgumentException("A Rubik's Cube must have exactly 54 stickers.", nameof(faces));
         }
 
-        _faces = (RubiksCubeColors[])faces.Clone();
+        _faces = faces;
     }
     
     private RubiksCubeColors[] _faces = new RubiksCubeColors[54];
@@ -68,6 +68,13 @@ public class RubiksCube
         }
 
         return numberOfCorrectPieces / 54;
+    }
+
+    public RubiksCube Clone()
+    {
+        var cloneFaces = new RubiksCubeColors[54];
+        Array.Copy(_faces, cloneFaces, _faces.Length);
+        return new RubiksCube(cloneFaces);
     }
 
     private void MoveUpFace()
