@@ -11,6 +11,34 @@ var cube = new RubiksCube(new RubiksCubeColors[54]
     RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange, RubiksCubeColors.Orange,
     RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red, RubiksCubeColors.Red,
 });
+var movements = new CubeMovement[]
+{
+    new CubeMovement(FaceEnum.Right, TurnDirectionEnum.Counterclockwise), // R'
+    new CubeMovement(FaceEnum.Up,    TurnDirectionEnum.Double),           // U2
+    new CubeMovement(FaceEnum.Back,  TurnDirectionEnum.Double),           // B2
+    new CubeMovement(FaceEnum.Left,  TurnDirectionEnum.Clockwise),        // L
+    new CubeMovement(FaceEnum.Down,  TurnDirectionEnum.Double),           // D2
+    new CubeMovement(FaceEnum.Up,    TurnDirectionEnum.Double),           // U2
+    new CubeMovement(FaceEnum.Back,  TurnDirectionEnum.Double),           // B2
+    new CubeMovement(FaceEnum.Right, TurnDirectionEnum.Counterclockwise), // R'
+    new CubeMovement(FaceEnum.Front, TurnDirectionEnum.Double),           // F2
+    new CubeMovement(FaceEnum.Right, TurnDirectionEnum.Counterclockwise), // R'
+    new CubeMovement(FaceEnum.Back,  TurnDirectionEnum.Double),           // B2
+    new CubeMovement(FaceEnum.Down,  TurnDirectionEnum.Clockwise),        // D
+    new CubeMovement(FaceEnum.Back,  TurnDirectionEnum.Clockwise),        // B
+    new CubeMovement(FaceEnum.Right, TurnDirectionEnum.Double),           // R2
+    new CubeMovement(FaceEnum.Front, TurnDirectionEnum.Counterclockwise), // F'
+    new CubeMovement(FaceEnum.Left,  TurnDirectionEnum.Clockwise),        // L
+    new CubeMovement(FaceEnum.Back,  TurnDirectionEnum.Clockwise),        // B
+    new CubeMovement(FaceEnum.Down,  TurnDirectionEnum.Clockwise),        // D
+    new CubeMovement(FaceEnum.Back,  TurnDirectionEnum.Counterclockwise), // B'
+    new CubeMovement(FaceEnum.Front, TurnDirectionEnum.Clockwise),        // F
+};
+
+foreach (var movement in movements)
+{
+    cube.MakeMovement(movement);
+}
 
 var list = new List<SolutionGenome>();
 

@@ -35,7 +35,7 @@ namespace RubiksCubeSolver.Evolution
 
             var watch = Stopwatch.StartNew();
             var population = new List<Individual<T>>(initial.Count);
-            foreach (var genome in initial) population.Add(new Individual<T>(genome, Fitness(genome, UnsolvedCube).Item1));
+            foreach (var genome in initial) population.Add(new Individual<T>(genome, Fitness(genome, UnsolvedCube.Clone()).Item1));
             Sort(population);
 
             var generation = 1;
@@ -65,7 +65,7 @@ namespace RubiksCubeSolver.Evolution
                         : Clone(mother.Genome);
 
                     Mutate(child);
-                    next.Add(new Individual<T>(child, Fitness(child, UnsolvedCube).Item1));
+                    next.Add(new Individual<T>(child, Fitness(child, UnsolvedCube.Clone()).Item1));
                 }
 
                 population = next;
@@ -73,7 +73,7 @@ namespace RubiksCubeSolver.Evolution
                 Console.WriteLine($"Generation: {generation} - Best Fitness: {population[0].Fitness}");
             }
 
-            NumberOfMoves = Fitness(population[0].Genome, UnsolvedCube).Item2;
+            NumberOfMoves = Fitness(population[0].Genome, UnsolvedCube.Clone()).Item2;
 
             return population;
         }

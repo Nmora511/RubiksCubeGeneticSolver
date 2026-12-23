@@ -19,10 +19,10 @@ public enum TurnDirectionEnum
     Double,
 }
 
-public struct CubeMovement
+public struct CubeMovement(FaceEnum face, TurnDirectionEnum turnDirection)
 {
-    public FaceEnum Face;
-    public TurnDirectionEnum TurnDirection;
+    public FaceEnum Face = face;
+    public TurnDirectionEnum TurnDirection = turnDirection;
 
     public static CubeMovement RandomCubeMovement()
     {
